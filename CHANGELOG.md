@@ -12,6 +12,8 @@ The section matching each release tag is published as that release's notes.
 
 - Double tap on an empty part of the screen brings back the status and navigation bars for five seconds, so you can
   leave Perch without a swipe; a second double tap hides them again. Any touch still wakes the dimmed clock.
+- The time of day on the now-playing screen: a small, thin line in the cover's accent colour, at the top in portrait
+  and above the title in landscape. It follows the system's 12- or 24-hour setting.
 
 ## [0.1.1] - 2026-11-24
 

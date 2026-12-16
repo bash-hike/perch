@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.perch.NowPlaying
+import app.perch.Policy
 import app.perch.PowerInfo
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -49,7 +50,7 @@ fun ClockScreen(
     onAllowAccess: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hours = if (is24h) "%02d".format(time.hour) else (if (time.hour % 12 == 0) 12 else time.hour % 12).toString()
+    val hours = Policy.hourText(time.hour, is24h)
     val minutes = "%02d".format(time.minute)
 
     val hourColor = Color.White.copy(alpha = 0.92f)

@@ -38,6 +38,15 @@ class PolicyTest {
         assertFalse(Policy.dimmed(Mode.PLAYER, 999_999))
     }
 
+    @Test fun timeOfDay() {
+        assertEquals("21:41", Policy.timeText(21, 41, is24h = true))
+        assertEquals("00:05", Policy.timeText(0, 5, is24h = true))
+        assertEquals("12:05 AM", Policy.timeText(0, 5, is24h = false))
+        assertEquals("12:30 PM", Policy.timeText(12, 30, is24h = false))
+        assertEquals("1:05 PM", Policy.timeText(13, 5, is24h = false))
+        assertEquals("11:59 PM", Policy.timeText(23, 59, is24h = false))
+    }
+
     @Test fun timeFormatting() {
         assertEquals("0:00", Policy.formatTime(-5))
         assertEquals("3:07", Policy.formatTime(187_999))

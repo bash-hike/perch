@@ -47,9 +47,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.perch.DemoHooks
 import app.perch.MediaWatcher
 import app.perch.NowPlaying
@@ -57,6 +60,7 @@ import app.perch.Policy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.time.LocalTime
 
 class Transport(
     val play: () -> Unit,
@@ -89,6 +93,9 @@ fun PlayerScreen(now: NowPlaying, transport: Transport, deviceName: String, modi
     }
     val duration = track?.durationMs ?: 0
     val position = now.positionAt(clock)
+    // The same re-read as the progress above, so the minute turns over on time.
+    val is24h = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    val timeOfDay = LocalTime.now().let { Policy.timeText(it.hour, it.minute, is24h) }
     val progress = if (duration > 0) position.toFloat() / duration else 0f
 
     Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, bottom)))) {
@@ -97,6 +104,11 @@ fun PlayerScreen(now: NowPlaying, transport: Transport, deviceName: String, modi
             val art: @Composable (Modifier) -> Unit = { m -> Artwork(now, accent, transport, m) }
             val details: @Composable (Modifier, Boolean) -> Unit = { m, center ->
                 Column(m, horizontalAlignment = Alignment.Start) {
+                    // Portrait carries the time at the top of the screen instead.
+                    if (!center) {
+                        TimeLabel(timeOfDay, accent)
+                        Spacer(Modifier.height(16.dp))
+                    }
                     TitleBlock(now, false)
                     Spacer(Modifier.height(20.dp))
                     WavyProgress(
@@ -123,6 +135,8 @@ fun PlayerScreen(now: NowPlaying, transport: Transport, deviceName: String, modi
                 }
             } else {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    TimeLabel(timeOfDay, accent)
+                    Spacer(Modifier.height(10.dp))
                     SourceChip(now, deviceName)
                     Spacer(Modifier.weight(1f))
                     art(Modifier.fillMaxWidth().widthIn(max = 520.dp).aspectRatio(1f))
@@ -133,6 +147,12 @@ fun PlayerScreen(now: NowPlaying, transport: Transport, deviceName: String, modi
             }
         }
     }
+}
+
+/** The time of day, small and thin, in the cover's accent colour. */
+@Composable
+private fun TimeLabel(text: String, accent: Color) {
+    Text(text, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Light, letterSpacing = 1.sp), color = accent)
 }
 
 @Composable
