@@ -8,6 +8,11 @@ The section matching each release tag is published as that release's notes.
 
 ## [Unreleased]
 
+### Added
+
+- Double tap on an empty part of the screen brings back the status and navigation bars for five seconds, so you can
+  leave Perch without a swipe; a second double tap hides them again. Any touch still wakes the dimmed clock.
+
 ## [0.1.1] - 2026-11-24
 
 ### Added

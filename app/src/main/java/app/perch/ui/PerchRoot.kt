@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,8 +31,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import app.perch.DemoHooks
 import app.perch.Mode
 import app.perch.PerchApp
@@ -97,7 +101,23 @@ fun PerchRoot(
     var sheet by remember { mutableStateOf(false) }
     val awake = !dimmed
 
-    Box(Modifier.fillMaxSize()) {
+    // Double tap on an empty part of the screen brings the system bars back for a few seconds (to
+    // reach home, back or the status bar); a second double tap puts them away. Any touch already
+    // wakes the dimmed clock. Not in the screen saver, which has no bars to show.
+    var bars by remember { mutableStateOf(false) }
+    LaunchedEffect(bars) {
+        if (onExit != null) return@LaunchedEffect
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        if (bars) {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+            delay(BARS_SHOWN_MS)
+            bars = false
+        } else {
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onDoubleTap = { bars = !bars }) }) {
         Crossfade(mode, animationSpec = tween(700), label = "mode") { m ->
             when (m) {
                 Mode.PLAYER -> PlayerScreen(now, transport, deviceName)
@@ -143,3 +163,4 @@ fun PerchRoot(
 }
 
 private const val DIM_BRIGHTNESS = 0.04f
+private const val BARS_SHOWN_MS = 5_000L
