@@ -32,11 +32,11 @@ object Policy {
 
     const val BRIGHT_AFTER_TOUCH_MS = 8_000L
 
-    /** The hour as the clock shows it: 00-23, or 1-12 in the 12-hour format. */
+    /** The hour as the clock shows it, always two digits: 00-23, or 01-12 in the 12-hour format. */
     fun hourText(hour: Int, is24h: Boolean): String =
-        if (is24h) "%02d".format(hour) else (if (hour % 12 == 0) 12 else hour % 12).toString()
+        "%02d".format(if (is24h) hour else if (hour % 12 == 0) 12 else hour % 12)
 
-    /** The time of day as one line: "21:41", or "9:41 PM" in the 12-hour format. */
+    /** The time of day as one line: "21:41", or "09:41 PM" in the 12-hour format. */
     fun timeText(hour: Int, minute: Int, is24h: Boolean): String =
         hourText(hour, is24h) + ":%02d".format(minute) + if (is24h) "" else if (hour < 12) " AM" else " PM"
 

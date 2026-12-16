@@ -15,6 +15,11 @@ The section matching each release tag is published as that release's notes.
 - The time of day on the now-playing screen: a small, thin line in the cover's accent colour, at the top in portrait
   and above the title in landscape. It follows the system's 12- or 24-hour setting.
 
+### Changed
+
+- The 12-hour clock pads the hour to two digits (`09:41`, not `9:41`), on the clock face and on the now-playing screen,
+  as the 24-hour clock already did.
+
 ## [0.1.1] - 2026-11-24
 
 ### Added

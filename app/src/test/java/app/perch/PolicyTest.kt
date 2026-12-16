@@ -43,8 +43,16 @@ class PolicyTest {
         assertEquals("00:05", Policy.timeText(0, 5, is24h = true))
         assertEquals("12:05 AM", Policy.timeText(0, 5, is24h = false))
         assertEquals("12:30 PM", Policy.timeText(12, 30, is24h = false))
-        assertEquals("1:05 PM", Policy.timeText(13, 5, is24h = false))
+        assertEquals("01:05 PM", Policy.timeText(13, 5, is24h = false))
         assertEquals("11:59 PM", Policy.timeText(23, 59, is24h = false))
+    }
+
+    @Test fun hoursAreAlwaysTwoDigits() {
+        assertEquals("09", Policy.hourText(9, is24h = false))
+        assertEquals("09", Policy.hourText(9, is24h = true))
+        assertEquals("09", Policy.hourText(21, is24h = false))
+        assertEquals("12", Policy.hourText(0, is24h = false))
+        assertEquals("00", Policy.hourText(0, is24h = true))
     }
 
     @Test fun timeFormatting() {
